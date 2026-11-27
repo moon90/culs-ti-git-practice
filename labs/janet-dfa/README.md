@@ -1,3 +1,11 @@
+Before we start, be sure to update your branch, to sync with the original one, using these commands
+```
+git remote add upstream https://github.com/pepe/culs-ti-git-practice.git
+git fetch upstream
+git checkout main
+git merge upstream/main
+git push origin main
+```
 # Janet basics: a two-state DFA
 
 EIEC4E / INFOAN1 · Theoretical Informatics · Seminar after Lecture 7
