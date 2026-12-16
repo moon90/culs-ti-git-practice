@@ -17,6 +17,9 @@ git config --global alias.sync '!git checkout main && git fetch upstream && git 
 With this example, from now on, all you need to update your repo is the custom command git sync
 
 # Janet basics: a two-state DFA
+[Be sure to check the official Janet documentation](https://janet-lang.org/docs/index.html)
+
+![Dammit Janet](https://github.com/pepe/culs-ti-git-practice/blob/main/labs/janet-dfa/assets/dammit-janet.gif)
 
 EIEC4E / INFOAN1 · Theoretical Informatics · Seminar after Lecture 7
 
