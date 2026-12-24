@@ -18,8 +18,39 @@
   (each state (get nfa :states)
     (when (get seen state)
       (array/push result state)))
-
   (tuple ;result))
+(defn epsilon-closure
+  "Return all states reachable through epsilon transitions."
+  [nfa current]
+
+  (def seen @{})
+  (def pending @[])
+
+  (each state current
+    (when (not (get seen state))
+      (put seen state true)
+      (array/push pending state)))
+
+  (var index 0)
+
+  (while (< index (length pending))
+    (def state (get pending index))
+
+    (each target
+      (or (get (get (get nfa :transitions) state) :epsilon) [])
+      (when (not (get seen target))
+        (put seen target true)
+        (array/push pending target)))
+
+    (set index (+ index 1)))
+
+  (def result @[])
+
+  (each state (get nfa :states)
+    (when (get seen state)
+      (array/push result state)))
+
+  (tuple ;result))  
 
 (defn accepting-subset?
   [nfa current]
@@ -29,15 +60,20 @@
       (set accepted true)))
   accepted)
 
-  (defn nfa-accepts?
+(defn nfa-accepts?
   "Return true if the NFA accepts the input."
   [nfa input]
-  (var current (tuple (get nfa :start)))
+
+  (var current
+    (epsilon-closure nfa (tuple (get nfa :start))))
+
   (var valid true)
 
   (each byte input
     (if (some |(= $ byte) (get nfa :alphabet))
-      (set current (move-states nfa current byte))
+      (set current
+        (epsilon-closure nfa
+          (move-states nfa current byte)))
       (do
         (set valid false)
         (break))))
@@ -50,7 +86,7 @@
   "Convert an NFA into an equivalent complete DFA."
   [nfa]
 
-  (def start (tuple (get nfa :start)))
+  (def start(epsilon-closure nfa (tuple (get nfa :start))))
   (def alphabet (get nfa :alphabet))
 
   (def states @[start])
@@ -72,7 +108,8 @@
 
     (each byte alphabet
       (def next-subset
-        (move-states nfa current byte))
+        (epsilon-closure nfa
+          (move-states nfa current byte)))
 
       (put row byte next-subset)
 
@@ -115,5 +152,23 @@
     :p2 {}}})
 
 # Bonus: ε-NFAs for a*b* and for a+ | b+, over {a, b}.
-(def a-star-b-star nil) # TODO (bonus)
-(def a-plus-or-b-plus nil) # TODO (bonus)
+(def a-star-b-star
+  {:states [:s0 :s1]
+   :alphabet [97 98]
+   :start :s0
+   :accepting [:s1]
+   :transitions
+   {:s0 {97 [:s0]
+         :epsilon [:s1]}
+    :s1 {98 [:s1]}}})
+(def a-plus-or-b-plus
+  {:states [:t0 :t1 :t2 :t3 :t4]
+   :alphabet [97 98]
+   :start :t0
+   :accepting [:t2 :t4]
+   :transitions
+   {:t0 {:epsilon [:t1 :t3]}
+    :t1 {97 [:t2]}
+    :t2 {97 [:t2]}
+    :t3 {98 [:t4]}
+    :t4 {98 [:t4]}}})
