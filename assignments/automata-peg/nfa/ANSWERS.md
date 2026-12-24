@@ -20,9 +20,10 @@ Answer in a few sentences each, in your own words.
 
 5. Bonus only: what is the ε-closure, and where in `nfa-accepts?` and `nfa->dfa` did you have to apply it?
 
-   Answer: Not implemented yet.
+   Answer: The ε-closure of a set of states contains the original states and all states reachable through zero or more ε-transitions without consuming any input symbol. In `nfa-accepts?`, I apply ε-closure to the initial state and after reading each input symbol. In `nfa->dfa`, I apply it when creating the initial subset and after computing each next subset. I use a work list and a visited-state table to handle multiple ε-transitions and avoid infinite loops caused by cycles.
 
 Sources and help used (if any):
 
 - Course assignment instructions and the provided NFA tests.
 - ChatGPT: assistance with NFA representation, implementation, subset construction, theoretical explanations, and drafting the answers.
+- ChatGPT: assistance with epsilon-closure implementation, epsilon-NFA design, and the bonus theory answer.
