@@ -1,20 +1,85 @@
-# Git basics: Syncing your fork to the original repo
-Before we start, be sure to update your branch, to sync with the original one, using these commands
+# Git basics: Pushing to your fork over SSH
+
+Over HTTPS, `git push` sends you to a browser to sign in to GitHub. With an SSH key, Git signs in for you. Set it up once on each computer you push from. The commands work in Git Bash, PowerShell and the macOS or Linux terminal.
+
+First check whether you already have a key:
+
+```sh
+ls ~/.ssh
 ```
+
+If you see `id_ed25519` and `id_ed25519.pub`, skip to adding it to GitHub. Otherwise create one:
+
+```sh
+ssh-keygen -t ed25519 -C "your-email@example.com"
+```
+
+The `-C` text is only a label. Press Enter to accept the default file. Then type a passphrase, or press Enter twice for none. A passphrase protects the key if someone copies it, but SSH then asks for it on every push unless you add the key to an [ssh-agent](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent). On a computer you share, use one.
+
+Print the public key and copy the whole line, starting with `ssh-ed25519`:
+
+```sh
+cat ~/.ssh/id_ed25519.pub
+```
+
+On GitHub, open **Settings → SSH and GPG keys → New SSH key**, paste the line into **Key**, name it after this computer and choose **Add SSH key**. Only ever share the `.pub` file: `id_ed25519` without `.pub` is your private key.
+
+Test the connection:
+
+```sh
+ssh -T git@github.com
+```
+
+The first time, SSH asks whether to trust the host. Continue only if the fingerprint is `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`, as listed in [GitHub's SSH key fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints), then type `yes`. Expect `Hi <your-account>! You've successfully authenticated, but GitHub does not provide shell access.`
+
+If the test hangs until it times out, the network is blocking SSH's usual port. GitHub also accepts SSH on port 443. Add these lines to `~/.ssh/config`, creating the file if it does not exist, and test again:
+
+```text
+Host github.com
+  Hostname ssh.github.com
+  Port 443
+  User git
+```
+
+Finally, point `origin` at your fork's SSH address:
+
+```sh
+git remote set-url origin git@github.com:<your-account>/culs-ti-git-practice.git
+git remote -v
+```
+
+To clone a new copy over SSH, use the same address: `git clone git@github.com:<your-account>/culs-ti-git-practice.git`. `upstream` can stay on HTTPS, because pulling from a public repository needs no sign-in. From now on, `git push origin main` works without a browser.
+
+# Git basics: Syncing your fork with the original repo
+
+Your fork is `origin`: you push your work there. The original repository is `upstream`: you pull new labs and assignments from it, but never push to it.
+
+Once, in your fork's working copy, add the original as `upstream`:
+
+```sh
 git remote add upstream https://github.com/pepe/culs-ti-git-practice.git
-git fetch upstream
+git remote -v
+```
+
+Expect `origin` pointing at your fork and `upstream` pointing at `pepe/culs-ti-git-practice`. You only do this once: running it again fails with `remote upstream already exists`.
+
+Then, at the start of every class:
+
+```sh
 git checkout main
-git merge upstream/main
+git pull --no-rebase --no-edit upstream main
 git push origin main
 ```
 
-All of this is a bit of a pain to type every class, so I suggest setting up an alias, so that you don't have to use so many commands. A good example of an alias like this, could be
+`git pull` fetches the new commits from the original repository and merges them into your `main`. `--no-rebase` merges instead of rewriting commits you have already pushed, and `--no-edit` keeps the default merge message instead of opening an editor. `git push origin main` then updates your fork on GitHub.
 
-```
-git config --global alias.sync '!git checkout main && git fetch upstream && git merge upstream/main && git push origin main'
+That is a lot to type every class, so set up an alias once:
+
+```sh
+git config --global alias.sync '!git checkout main && git pull --no-rebase --no-edit upstream main && git push origin main'
 ```
 
-With this example, from now on, all you need to update your repo is the custom command git sync
+Keep the single quotes: inside double quotes, Git Bash and zsh replace `!git` with your previous Git command. In Windows `cmd`, use double quotes instead. From then on, `git sync` updates both your working copy and your fork.
 
 # Janet basics: a two-state DFA
 [Be sure to check the official Janet documentation](https://janet-lang.org/docs/index.html)

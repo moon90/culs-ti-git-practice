@@ -34,6 +34,18 @@ Expect the remote `origin` pointing at your fork, and the branch `main`.
 
 Follow [Janet basics: a two-state DFA](labs/janet-dfa/README.md), then use the same Git loop to share your tested implementation.
 
+## Next lab: from DFA to transducers
+
+After Lecture 8, follow [Janet: from DFA to transducers](labs/janet-transducers/README.md). It turns the parity DFA into Mealy and Moore machines, then runs any Mealy machine from its table.
+
 ## Assignment: automata and PEG in Janet
 
 The graded assignment goes from recognition (DFA) through construction (NFA → DFA) to parsing (PEG). Start with the [overview](assignments/automata-peg/README.md).
+
+## Lab 04: Prolog reachability
+
+Follow [Prolog: reachability and search order](labs/prolog/README.md). Answer its seven exercises in one PDF and push it to your fork as `homework/lab04/Prolog.pdf`.
+
+## Exam
+
+What your fork must contain on exam day, and what we will discuss: [Exam requirements](EXAM.md).
