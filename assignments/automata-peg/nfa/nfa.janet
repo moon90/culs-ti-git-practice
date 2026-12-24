@@ -50,7 +50,7 @@
     (when (get seen state)
       (array/push result state)))
 
-  (tuple ;result))  
+  (tuple ;result))
 
 (defn accepting-subset?
   [nfa current]
